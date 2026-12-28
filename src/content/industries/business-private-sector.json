@@ -1,0 +1,63 @@
+{
+  "order": 4,
+  "name": "Business & Private Sector",
+  "blurb": "for documents, email, pricing and demand.",
+  "shape": "briefcase",
+  "palette": {
+    "deep": "#0b352d",
+    "mid": "#1c9176",
+    "tip": "#d6f7e4",
+    "rim": "#ffcb57"
+  },
+  "models": [
+    {
+      "id": "ZAF057",
+      "name": "Taxi Demand Prediction",
+      "description": "Time-series model predicting taxi demand across locations and time.",
+      "method": "Predictive Analytics",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF058",
+      "name": "Car Price Prediction",
+      "description": "ML model predicting vehicle market price from specifications.",
+      "method": "Predictive Analytics",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF202311",
+      "name": "Email Classifier",
+      "description": "NLP model to classify and organise incoming emails.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF039",
+      "name": "Keyword Extraction",
+      "description": "Extracts relevant keywords from documents and matches via similarity scoring.",
+      "method": "NLP",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF002",
+      "name": "Face Detection",
+      "description": "dlib and OpenCV Haar Cascade face detection for downstream use cases.",
+      "method": "Computer Vision",
+      "status": "Planned"
+    },
+    {
+      "id": "LLM001",
+      "name": "LLM Powered PDF Chat",
+      "description": "Chat with any PDF or URL using large language model capabilities.",
+      "method": "NLP",
+      "status": "Planned"
+    },
+    {
+      "id": "LLM002",
+      "name": "LLM Powered URL Q&A",
+      "description": "Ask questions about any URL using large language model capabilities.",
+      "method": "NLP",
+      "status": "Planned"
+    }
+  ]
+}

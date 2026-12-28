@@ -1,0 +1,45 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { METHODS } from '../lib/catalogue';
+interface Props { industries: CollectionEntry<'industries'>[] }
+const { industries } = Astro.props;
+const all = industries.flatMap((i) => i.data.models.map((m) => ({ ...m, slug: i.id, industry: i.data.name, colour: i.data.palette.mid })));
+---
+<section class="library" id="models" aria-labelledby="models-title">
+  <h2 id="models-title">All models</h2>
+  <form class="filters" role="search" id="filters">
+    <div class="fields">
+      <label class="search"><span class="sr">Search models</span>
+        <input type="search" name="q" placeholder="Search by name or what it does" autocomplete="off" />
+      </label>
+      <label class="select"><span class="sr">Method</span>
+        <select name="method">
+          <option value="">Every method</option>
+          {METHODS.map((m) => <option>{m}</option>)}
+        </select>
+      </label>
+    </div>
+    <fieldset>
+      <legend class="sr">Industry</legend>
+      <label class="chip"><input type="radio" name="industry" value="" checked /><span>All models <b>{all.length}</b></span></label>
+      {industries.map((i) => (
+        <label class="chip"><input type="radio" name="industry" value={i.id} /><span>{i.data.name} <b>{i.data.models.length}</b></span></label>
+      ))}
+    </fieldset>
+    <p class="total" role="status"><output id="total">{all.length} models</output> <button type="reset" id="clear" hidden>Clear filters</button></p>
+  </form>
+  <ul class="rows" id="rows">
+    {all.map((m) => (
+      <li data-industry={m.slug} data-method={m.method} data-text={`${m.name} ${m.description} ${m.id} ${m.industry} ${m.method}`.toLowerCase()} style={`--c:${m.colour}`}>
+        <a href={`#${m.slug}`} data-open={m.id}>
+          <strong>{m.name}</strong>
+          <span class="what">{m.description}</span>
+          <span class="in">{m.industry}</span>
+          <span class="how">{m.method}</span>
+          <span class="status"><i class="dot" data-status={m.status} aria-hidden="true"></i>{m.status}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="none" id="none" hidden>No model matches those filters. Try a shorter search or another industry.</p>
+</section>

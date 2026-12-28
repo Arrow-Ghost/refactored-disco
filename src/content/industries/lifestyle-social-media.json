@@ -1,0 +1,119 @@
+{
+  "order": 1,
+  "name": "Lifestyle & Social Media",
+  "blurb": "for photos, faces and everyday moments.",
+  "shape": "phone",
+  "palette": {
+    "deep": "#43082f",
+    "mid": "#cf2a80",
+    "tip": "#ffd0e2",
+    "rim": "#ffb648"
+  },
+  "models": [
+    {
+      "id": "ZAF011",
+      "name": "Background Remover",
+      "description": "CNN U-Net removes background from any image.",
+      "method": "Computer Vision",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF024",
+      "name": "Car Scratch Detection",
+      "description": "Detectron2 + Mask RCNN segmentation to detect dents and scratches on car parts.",
+      "method": "Object Detection",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF060",
+      "name": "Gender & Age Prediction",
+      "description": "Computer vision model predicting gender and age from image/video.",
+      "method": "Computer Vision",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF004",
+      "name": "Emotion Detection",
+      "description": "Classifies facial emotions (sad, angry, happy, neutral) using FER library.",
+      "method": "Computer Vision",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF031",
+      "name": "Red Eye Detection",
+      "description": "Dual CNN pipeline: detects then removes red-eye artifacts from photos.",
+      "method": "Computer Vision",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF202305",
+      "name": "Next Word Suggestion",
+      "description": "API-powered next-word suggestion to speed up typing with ML predictions.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF202306",
+      "name": "Picture Describer",
+      "description": "Upload any image and receive a multi-sentence natural language description.",
+      "method": "Computer Vision",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF202310",
+      "name": "Book Recommendation Service",
+      "description": "Conversational AI discovers user passions and recommends books with affiliate links.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF032",
+      "name": "Nod Approval Detection",
+      "description": "Behavioural analytics model detecting nod-based approval gestures.",
+      "method": "Behavioral Analytics",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF029",
+      "name": "Race Identification",
+      "description": "Computer vision classifier categorising individuals by ethnicity.",
+      "method": "Computer Vision",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF040",
+      "name": "Deep Fake Detection",
+      "description": "Affordable deepfake detection model accessible to all.",
+      "method": "Computer Vision",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF010",
+      "name": "Social Distancing Check",
+      "description": "YOLO-based checker calculating inter-person distance; alerts if threshold breached.",
+      "method": "Behavioral Analytics",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF005",
+      "name": "Fake Smile Detection",
+      "description": "Anti-discrimination model predicting real vs fake smiles.",
+      "method": "Human Recognition",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF022",
+      "name": "Everyday Object Detection",
+      "description": "Tracking model with 3D audio warnings for obstacle awareness.",
+      "method": "Object Detection",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF023",
+      "name": "Queue Waiting Time Prediction",
+      "description": "Recognition + tracking model estimating service rate and queue wait time dynamically.",
+      "method": "Predictive Analytics",
+      "status": "In Progress"
+    }
+  ]
+}

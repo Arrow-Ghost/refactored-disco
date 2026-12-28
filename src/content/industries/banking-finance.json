@@ -1,0 +1,35 @@
+{
+  "order": 9,
+  "name": "Banking & Finance",
+  "blurb": "for stocks, forex and recognising banknotes.",
+  "shape": "coins",
+  "palette": {
+    "deep": "#402a04",
+    "mid": "#d49a14",
+    "tip": "#fff0b8",
+    "rim": "#7df0c4"
+  },
+  "models": [
+    {
+      "id": "ZAF036",
+      "name": "S&P 500 Stock Recommendations",
+      "description": "Predictive analytics recommending top 10 S&P 500 stocks.",
+      "method": "Predictive Analytics",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF035",
+      "name": "Forex Intra-Day Predictions",
+      "description": "Predictive model for intra-day forex action forecasting.",
+      "method": "Predictive Analytics",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF027",
+      "name": "Euro Currency Identification",
+      "description": "Identifies €5, €10, €20, €50, €100 notes when placed in front of camera.",
+      "method": "Computer Vision",
+      "status": "In Progress"
+    }
+  ]
+}

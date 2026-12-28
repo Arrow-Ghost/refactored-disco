@@ -1,0 +1,70 @@
+{
+  "order": 2,
+  "name": "Government & Public Services",
+  "blurb": "for public safety, health rules and security footage.",
+  "shape": "temple",
+  "palette": {
+    "deep": "#152148",
+    "mid": "#456ace",
+    "tip": "#e9edff",
+    "rim": "#ffcf94"
+  },
+  "models": [
+    {
+      "id": "ZAF006",
+      "name": "Drowsiness Detection",
+      "description": "Calculates upper/lower eyelid distance; alerts when threshold exceeded across frames.",
+      "method": "Computer Vision",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF003",
+      "name": "Face Mask Detection",
+      "description": "CNN-based classifier detecting face presence and mask compliance.",
+      "method": "Object Detection",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF055",
+      "name": "Forest Fire Detection",
+      "description": "Object detection model to identify forest fires in imagery.",
+      "method": "Object Detection",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF202302b",
+      "name": "Cigarette End Detection",
+      "description": "Object detection model identifying cigarette ends in public spaces.",
+      "method": "Object Detection",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF033",
+      "name": "Disgust & Loathing Detection",
+      "description": "Analyses CCTV footage to flag mistreatment based on race/nationality by security guards.",
+      "method": "Behavioral Analytics",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF038",
+      "name": "Age & Gender via Audio",
+      "description": "NLP voice model classifying IVR and human voice by age and gender.",
+      "method": "NLP",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF043",
+      "name": "Crowd Anomaly Detection",
+      "description": "Detects suspicious or anomalous crowd behaviour in airport footage for terrorism prevention.",
+      "method": "Behavioral Analytics",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF007",
+      "name": "Yawning Detection",
+      "description": "dlib system measuring lip distance to detect yawning across frames.",
+      "method": "Human Recognition",
+      "status": "In Progress"
+    }
+  ]
+}

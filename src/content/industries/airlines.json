@@ -1,0 +1,42 @@
+{
+  "order": 7,
+  "name": "Airlines",
+  "blurb": "for unattended bags, staff attendance, caller identity and fair treatment.",
+  "shape": "plane",
+  "palette": {
+    "deep": "#123a66",
+    "mid": "#4f9fe6",
+    "tip": "#f7fbff",
+    "rim": "#ffb07a"
+  },
+  "models": [
+    {
+      "id": "ZAF034",
+      "name": "Anti-Discrimination Monitoring",
+      "description": "Airline bias detection system (e.g. Lufthansa use case) using behavioural analytics.",
+      "method": "Behavioral Analytics",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF037",
+      "name": "Human Voice Identification",
+      "description": "NLP voice classification system trained to identify individuals by voice in call data.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF012",
+      "name": "Unattended Baggage Alert",
+      "description": "YOLO tracks person and luggage; warns when luggage is left beyond distance threshold.",
+      "method": "Object Detection",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF001",
+      "name": "Face Recognition & Attendance",
+      "description": "CNN face recognition with attendance tracking using dlib face_recognition library.",
+      "method": "Computer Vision",
+      "status": "In Progress"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "order": 8,
+  "name": "Autonomous Driving",
+  "blurb": "that read the road, all built around the Carla simulator.",
+  "shape": "car",
+  "palette": {
+    "deep": "#26262f",
+    "mid": "#747486",
+    "tip": "#f3f3fb",
+    "rim": "#ff4326"
+  },
+  "models": [
+    {
+      "id": "ZAF041",
+      "name": "Traffic Sign Detection",
+      "description": "YOLO + Pytesseract detecting and reading traffic signs in Carla simulator.",
+      "method": "Object Detection",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF042",
+      "name": "Auto Pilot",
+      "description": "Carla-based autopilot driving up to 100m using VAE reconstruction + PPO algorithm.",
+      "method": "Deep Learning",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF044",
+      "name": "Advance Braking for Obstacles",
+      "description": "High-speed vehicle obstacle braking implemented in Carla simulator.",
+      "method": "Deep Learning",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF021",
+      "name": "Traffic Object Detection",
+      "description": "YOLO-based traffic object detection in Carla simulator.",
+      "method": "Object Detection",
+      "status": "In Progress"
+    }
+  ]
+}

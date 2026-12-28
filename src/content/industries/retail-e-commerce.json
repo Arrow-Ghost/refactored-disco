@@ -1,0 +1,28 @@
+{
+  "order": 10,
+  "name": "Retail & E-commerce",
+  "blurb": "for moderating comments and suggesting what to buy next.",
+  "shape": "bag",
+  "palette": {
+    "deep": "#33124f",
+    "mid": "#8b46dc",
+    "tip": "#f0dcff",
+    "rim": "#ff9d40"
+  },
+  "models": [
+    {
+      "id": "ZAF202301",
+      "name": "Toxic Comments Classification",
+      "description": "NLP model flagging toxic user-generated content for review.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF030",
+      "name": "E-commerce Recommendation",
+      "description": "Deep learning recommendation system suggesting next items to buy.",
+      "method": "Deep Learning",
+      "status": "Planned"
+    }
+  ]
+}

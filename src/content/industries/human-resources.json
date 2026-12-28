@@ -1,0 +1,70 @@
+{
+  "order": 3,
+  "name": "Human Resources",
+  "blurb": "for screening CVs, transcribing interviews and reading candidates.",
+  "shape": "people",
+  "palette": {
+    "deep": "#4a1f0b",
+    "mid": "#dc7626",
+    "tip": "#ffe3bd",
+    "rim": "#74d4ff"
+  },
+  "models": [
+    {
+      "id": "ZAF053",
+      "name": "Head Count Detection",
+      "description": "YOLO-based architecture to count heads in a frame.",
+      "method": "Computer Vision",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF059",
+      "name": "Resume Screening",
+      "description": "NLP pipeline preprocessing resumes, extracting features and matching against job criteria.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF202302a",
+      "name": "Interview Transcription",
+      "description": "Automatically transcribes audio/video meeting calls into text.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF202304",
+      "name": "Resume Search Engine",
+      "description": "Helps recruiters screen large volumes of CVs using keyword and skill matching.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF014",
+      "name": "Interview Answer Analyzer",
+      "description": "BERT-based similarity scoring between candidate answers and reference, plus nervousness score.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF008",
+      "name": "Nervousness Detection",
+      "description": "Face emotion library system detecting whether a person is nervous.",
+      "method": "Human Recognition",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF018",
+      "name": "Eye Tracking Model",
+      "description": "Tracks eye movements and alerts if user is not looking at the screen.",
+      "method": "Computer Vision",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF015",
+      "name": "Candidate Confidence Analysis",
+      "description": "Facial expression analysis to estimate confidence level while speaking.",
+      "method": "NLP",
+      "status": "Planned"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "order": 6,
+  "name": "Healthcare",
+  "blurb": "for medical imaging, enzyme research and blind navigation.",
+  "shape": "heartbeat",
+  "palette": {
+    "deep": "#073842",
+    "mid": "#1fa5b3",
+    "tip": "#e6fdff",
+    "rim": "#ff4f63"
+  },
+  "models": [
+    {
+      "id": "ZAF052",
+      "name": "Brain Tumor Detection",
+      "description": "Deep learning model to detect brain tumors in medical imaging.",
+      "method": "Computer Vision",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF047",
+      "name": "Virtual Assistant for Blind",
+      "description": "Computer vision assistant aiding blind and disabled users navigate their environment.",
+      "method": "Computer Vision",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF009",
+      "name": "Kcat Value Prediction",
+      "description": "Predictive model for enzyme Kcat value estimation.",
+      "method": "Predictive Analytics",
+      "status": "Planned"
+    },
+    {
+      "id": "ZAF016",
+      "name": "Footpath Guidance for Blind",
+      "description": "Detects pavement in video feed and alerts when user departs from path.",
+      "method": "Object Detection",
+      "status": "In Progress"
+    }
+  ]
+}

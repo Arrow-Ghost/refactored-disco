@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { entry: CollectionEntry<'industries'>; scene: number }
+const { entry, scene } = Astro.props;
+const { name, blurb, palette: p, models } = entry.data;
+const many = models.length > 5;
+// Keep “&” with the word before it, and hyphenated words in one piece.
+const words = name.replace(' &', '\u00a0&').split(' ');
+---
+<section class="world" id={entry.id} data-scene={scene} aria-labelledby={`${entry.id}-title`}
+  style={`--deep:${p.deep};--mid:${p.mid};--tip:${p.tip};--rim:${p.rim}`}>
+  <div class="hold">
+    <div class="copy" data-press>
+      <h2 id={`${entry.id}-title`}>{words.map((w) => <><span class="word">{w}</span>{' '}</>)}</h2>
+      <p class="lede">{models.length} models {blurb}</p>
+      <ul class:list={['models', { many }]}>
+        {models.map((m) => (
+          <li>
+            <button type="button" data-model={m.id}>
+              <i class="dot" data-status={m.status} aria-hidden="true"></i>
+              <span>{m.name}</span>
+              <span class="sr">, {m.status.toLowerCase()}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,49 @@
+{
+  "order": 5,
+  "name": "Media & Publishing",
+  "blurb": "for checking, sorting and converting news, images and speech.",
+  "shape": "newspaper",
+  "palette": {
+    "deep": "#38302a",
+    "mid": "#a89a85",
+    "tip": "#fff6e4",
+    "rim": "#ff5b3a"
+  },
+  "models": [
+    {
+      "id": "ZAF020",
+      "name": "Speech to Text",
+      "description": "Converts speech to transcript for further processing or caption generation.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF054",
+      "name": "Fake News Detection",
+      "description": "NLP model to classify news articles as real or fake.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF056",
+      "name": "Blurred Image Detection",
+      "description": "Computer vision model to detect image blur quality.",
+      "method": "Computer Vision",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF202303",
+      "name": "News Classifier",
+      "description": "High-quality text classifier categorising news stories.",
+      "method": "NLP",
+      "status": "In Progress"
+    },
+    {
+      "id": "ZAF028",
+      "name": "OCR Reading Assistant",
+      "description": "Extracts text from documents and images, then converts via speech engine to audio.",
+      "method": "Computer Vision",
+      "status": "Planned"
+    }
+  ]
+}

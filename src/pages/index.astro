@@ -1,0 +1,91 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Industry from '../components/Industry.astro';
+import Library from '../components/Library.astro';
+import { HERO_PALETTE as h, METHODS, METHOD_NOTES } from '../lib/catalogue';
+
+const industries = (await getCollection('industries')).sort((a, b) => a.data.order - b.data.order);
+const total = industries.reduce((n, i) => n + i.data.models.length, 0);
+const most = Math.max(...industries.map((i) => i.data.models.length));
+const data = {
+  scenes: [
+    { palette: h, words: 'Agent\niX' },
+    ...industries.map((i) => ({ palette: i.data.palette, shape: i.data.shape })),
+    { palette: h, words: 'You' },
+  ],
+  models: Object.fromEntries(industries.flatMap((i) => i.data.models.map((m) => [m.id, { ...m, slug: i.id, industry: i.data.name }]))),
+  methods: METHODS.map((name) => ({ name, note: METHOD_NOTES[name] })),
+};
+const vars = `--deep:${h.deep};--mid:${h.mid};--tip:${h.tip};--rim:${h.rim}`;
+---
+<Base title={`AgentiX: ${total} AI models for ${industries.length} industries`} style={vars}
+  description={`Browse ${total} AI models across ${industries.length} industries, from healthcare to autonomous driving, on a live 3D board of metal pins.`}>
+  <a class="skip" href="#models">Skip to all models</a>
+  <canvas id="board" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <a class="mark" href="#top">AgentiX</a>
+    <a class="button small" href="#models">All models</a>
+  </header>
+
+  <nav class="rail" aria-label="Industries">
+    <p id="rail-label" aria-hidden="true"></p>
+    <ol>
+      {industries.map((i, n) => (
+        <li><a href={`#${i.id}`} data-rail={n + 1} data-label={`${i.data.name}, ${i.data.models.length} models`}
+          style={`--n:${(i.data.models.length / most).toFixed(3)}`}><span class="sr">{i.data.name}</span></a></li>
+      ))}
+    </ol>
+  </nav>
+
+  <main>
+    <section class="hero" id="top" data-scene="0" style={vars}>
+      <div class="copy" data-press>
+        <h1>{total} AI models, built for {industries.length} industries</h1>
+        <p class="lede">Scroll to move through them, or <span class="by-mouse">run your cursor over</span><span class="by-touch">slide a finger across</span> the pins.</p>
+      </div>
+    </section>
+
+    {industries.map((entry, n) => <Industry entry={entry} scene={n + 1} />)}
+
+    <Library industries={industries} />
+
+    <section class="world finale" id="you" data-scene={industries.length + 1} style={vars} aria-labelledby="you-title">
+      <div class="hold">
+        <div class="copy" data-press>
+          <h2 id="you-title">Put your face in the pins</h2>
+          <p class="lede">Turn on your camera and the board takes its shape from the picture. Bright areas rise and dark areas sink. The video stays in this tab: it is never uploaded or saved.</p>
+          <p><button class="button" type="button" id="camera" aria-pressed="false">Turn on camera</button></p>
+          <p class="note" id="camera-note" role="status"></p>
+        </div>
+      </div>
+      <footer>
+        <a href="#top">Back to top</a>
+        <a href="#models">All models</a>
+      </footer>
+    </section>
+  </main>
+
+  <dialog class="plate" id="plate" aria-labelledby="plate-name">
+    <div data-press>
+      <button type="button" class="back" id="plate-back">Back to <span id="plate-from"></span></button>
+      <h2 id="plate-name" tabindex="-1"></h2>
+      <p class="lede" id="plate-text"></p>
+      <dl>
+        <div><dt>Method</dt><dd id="plate-method"></dd></div>
+        <div><dt>Status</dt><dd id="plate-status"></dd></div>
+        <div><dt>Model ID</dt><dd id="plate-id"></dd></div>
+      </dl>
+      <p class="note" id="plate-note"></p>
+      <p class="actions">
+        <a class="button" id="plate-open" hidden>Open the app</a>
+        <button type="button" class="button quiet" data-step="-1">Previous model</button>
+        <button type="button" class="button quiet" data-step="1">Next model</button>
+      </p>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+  <script>import '../scripts/main';</script>
+</Base>
