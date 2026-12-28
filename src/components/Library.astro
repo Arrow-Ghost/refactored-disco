@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { METHODS } from '../lib/catalogue';
+import Arrow from './Arrow.astro';
 interface Props { industries: CollectionEntry<'industries'>[] }
 const { industries } = Astro.props;
 const all = industries.flatMap((i) => i.data.models.map((m) => ({ ...m, slug: i.id, industry: i.data.name, colour: i.data.palette.mid })));
@@ -23,7 +24,7 @@ const all = industries.flatMap((i) => i.data.models.map((m) => ({ ...m, slug: i.
       <legend class="sr">Industry</legend>
       <label class="chip"><input type="radio" name="industry" value="" checked /><span>All models <b>{all.length}</b></span></label>
       {industries.map((i) => (
-        <label class="chip"><input type="radio" name="industry" value={i.id} /><span>{i.data.name} <b>{i.data.models.length}</b></span></label>
+        <label class="chip"><input type="radio" name="industry" value={i.id} /><span style={`--c:${i.data.palette.mid}`}><i></i>{i.data.name} <b>{i.data.models.length}</b></span></label>
       ))}
     </fieldset>
     <p class="total" role="status"><output id="total">{all.length} models</output> <button type="reset" id="clear" hidden>Clear filters</button></p>
@@ -42,5 +43,5 @@ const all = industries.flatMap((i) => i.data.models.map((m) => ({ ...m, slug: i.
     ))}
   </ul>
   <p class="none" id="none" hidden>No model matches those filters. Try a shorter search or another industry.</p>
-  <footer><a href="#top">Back to top</a></footer>
+  <footer id="end"><button class="button big" type="button" data-top><Arrow to="up" />Back to top</button></footer>
 </section>

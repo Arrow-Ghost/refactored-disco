@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Industry from '../components/Industry.astro';
 import Library from '../components/Library.astro';
+import Arrow from '../components/Arrow.astro';
 import { HERO_PALETTE as h, METHODS, METHOD_NOTES } from '../lib/catalogue';
 
 const industries = (await getCollection('industries')).sort((a, b) => a.data.order - b.data.order);
@@ -23,17 +24,21 @@ const vars = `--deep:${h.deep};--mid:${h.mid};--tip:${h.tip};--rim:${h.rim}`;
   <canvas id="board" aria-hidden="true"></canvas>
 
   <header class="bar">
-    <a class="mark" href="#top">AgentiX</a>
-    <a class="button small" href="#models">All models</a>
+    <a class="mark" href="#top" data-top>AgentiX</a>
+    <div class="links">
+      <button class="button small" type="button" data-menu aria-haspopup="dialog">Industries</button>
+      <a class="button small to-models" href="#models">All models</a>
+    </div>
   </header>
 
   <div class="edge" id="edge" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div>
 
   <main>
-    <section class="hero" id="top" data-scene="0" style={vars}>
+    <section class="hero" id="top" tabindex="-1" data-scene="0" style={vars}>
       <div class="copy" data-press>
         <h1>{total} AI models, built for {industries.length} industries</h1>
         <p class="lede">Scroll to move through them, or <span class="by-mouse">run your cursor over</span><span class="by-touch">slide a finger across</span> the pins.</p>
+        <p class="start"><button class="button" type="button" data-menu aria-haspopup="dialog">Choose an industry</button></p>
       </div>
     </section>
 
@@ -42,6 +47,17 @@ const vars = `--deep:${h.deep};--mid:${h.mid};--tip:${h.tip};--rim:${h.rim}`;
     <Library industries={industries} />
   </main>
 
+  <button class="button top" type="button" data-top><Arrow to="up" /><span>Back to top</span></button>
+
+  <dialog class="menu" id="menu" aria-label="Industries">
+    <ol data-press>
+      {industries.map((i, n) => (
+        <li><button type="button" data-go={i.id} data-n={n + 1}>{i.data.name} <span>{i.data.models.length}<span class="sr"> models</span></span></button></li>
+      ))}
+    </ol>
+    <button class="button small close" type="button" id="menu-close">Close</button>
+  </dialog>
+
   <dialog class="plate" id="plate" aria-labelledby="plate-name">
     <div data-press>
       <button type="button" class="back" id="plate-back">Back to <span id="plate-from"></span></button>
@@ -49,14 +65,15 @@ const vars = `--deep:${h.deep};--mid:${h.mid};--tip:${h.tip};--rim:${h.rim}`;
       <p class="lede" id="plate-text"></p>
       <dl>
         <div><dt>Method</dt><dd id="plate-method"></dd></div>
-        <div><dt>Status</dt><dd id="plate-status"></dd></div>
+        <div><dt>Status</dt><dd><i class="dot" id="plate-dot" aria-hidden="true"></i><span id="plate-status"></span></dd></div>
         <div><dt>Model ID</dt><dd id="plate-id"></dd></div>
       </dl>
       <p class="note" id="plate-note"></p>
       <p class="actions">
         <a class="button" id="plate-open" hidden>Open the app</a>
-        <button type="button" class="button quiet" data-step="-1">Previous model</button>
-        <button type="button" class="button quiet" data-step="1">Next model</button>
+        <button type="button" class="button quiet round" data-step="-1" aria-label="Previous model"><Arrow to="left" /></button>
+        <button type="button" class="button quiet round" data-step="1" aria-label="Next model"><Arrow to="right" /></button>
+        <span id="plate-count"></span>
       </p>
     </div>
   </dialog>

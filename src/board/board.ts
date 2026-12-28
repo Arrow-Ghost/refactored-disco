@@ -53,6 +53,7 @@ export class Board {
   private reliefs = new Map<Shape, Relief>();
   private anchor = new THREE.Vector3(0, 0, 1);
   private view = { w: 1, h: 1, tall: false };
+  private cam?: Record<'yaw' | 'pitch' | 'D' | 'tx' | 'ty' | 'roll' | 'haze', number>;
   private raf = 0;
   private last = 0;
   private time = 0;
@@ -250,6 +251,9 @@ export class Board {
     } else { set(u.uA!.value, s.palette); set(u.uB!.value, s.palette); }
   }
 
+  /** Sink the pins and play the opening again. */
+  replay() { this.opening = this.opts.still ? 1 : 0.1; }
+
   setMethod(i: number) {
     this.methodOn = i >= 0;
     if (i >= 0) this.sim.uniforms.uMethod!.value = i;
@@ -295,10 +299,11 @@ export class Board {
     if (!s) return;
     this.time += dt;
     this.opening = still ? 1 : Math.min(1, this.opening + dt / 2.8);
-    this.p = still ? Math.round(this.targetP) : lerp(this.p, this.targetP, 1 - Math.exp(-dt * 6));
+    // Long jumps skip the scenes in between; the camera filter in moveCamera keeps the move smooth.
+    this.p = still ? Math.round(this.targetP) : Math.abs(this.targetP - this.p) > 1.3 ? this.targetP : lerp(this.p, this.targetP, 1 - Math.exp(-dt * 9));
     if (this.wave < 200) this.wave += dt * this.view.w * 0.72;
     if (this.waveMix < 200) this.waveMix += dt * this.view.w * 0.72;
-    this.moveCamera();
+    this.moveCamera(dt);
 
     // Pointer: cast onto the board and press harder while it moves over it.
     const q = this.pointer;
@@ -353,7 +358,7 @@ export class Board {
     this.gl.render(this.quadScene, this.flat);
   }
 
-  private moveCamera() {
+  private moveCamera(dt: number) {
     const { still } = this.opts, n = POSES.length - 1, i = clamp(Math.floor(this.p), 0, n), f = clamp(this.p - i);
     const a = POSES[i]!, b = POSES[Math.min(n, i + 1)]!, k = ease(f);
     const dive = Math.sin(Math.PI * f) ** 2, open = 1 - ease(this.opening);
@@ -362,12 +367,19 @@ export class Board {
     const pitch = lerp(a.pitch, b.pitch, k) + Math.sin(this.time * 0.31) * 0.02 * drift - this.pointer.ny * 0.03 * drift + dive * 0.62 + open * 0.95;
     const D = (this.view.h / 2 / Math.tan((FOV * Math.PI) / 360)) * lerp(a.far, b.far, k) * (1 - dive * 0.42) * (1 - open * 0.5);
     const tx = dive * this.anchor.x * 0.6, ty = this.view.tall ? dive * this.anchor.y * 0.5 : 0;
+    const want = { yaw, pitch, D, tx, ty, roll: dive * (i % 2 ? 0.12 : -0.12), haze: Math.max(dive, open) };
+    const c = (this.cam ??= { ...want }), soft = still ? 1 : 1 - Math.exp(-dt * 8);
+    for (const key of Object.keys(want) as (keyof typeof want)[]) c[key] = lerp(c[key], want[key], soft);
+    this.aim(c);
+  }
+
+  private aim({ yaw, pitch, D, tx, ty, roll, haze }: NonNullable<Board['cam']>) {
     this.camera.position.set(tx + D * Math.sin(yaw) * Math.cos(pitch), ty - D * Math.sin(pitch), D * Math.cos(yaw) * Math.cos(pitch) + 0.6);
-    this.camera.up.set(Math.sin(dive * (i % 2 ? 0.12 : -0.12)), 1, 0);
+    this.camera.up.set(Math.sin(roll), 1, 0);
     this.camera.lookAt(tx, ty, 0.6);
     this.camera.updateMatrixWorld();
     const far = this.view.h * 1.744;
-    this.skin.uniforms.uFog!.value.set(far * lerp(1.1, 0.62, Math.max(dive, open)), far * lerp(1.45, 1.12, Math.max(dive, open)));
+    this.skin.uniforms.uFog!.value.set(far * lerp(1.1, 0.62, haze), far * lerp(1.45, 1.12, haze));
   }
 
   /** Only draw the block of pins the camera can see. */
@@ -395,7 +407,9 @@ export class Board {
     if (!s) return;
     this.cull();
     g.setRenderTarget(null);
-    g.setClearColor(new THREE.Color(s.palette.deep), 1);
+    // Behind the board, change colour as the wave reaches the far edge, so the horizon never shows a seam.
+    const u = this.skin.uniforms, far = this.view.w * 0.5 + this.view.h * 0.6;
+    g.setClearColor((u.uA!.value[0] as THREE.Color).clone().lerp(u.uB!.value[0], ease(clamp(this.waveMix / far - 0.35))), 1);
     g.clear();
     g.render(this.pinScene, this.camera);
   }

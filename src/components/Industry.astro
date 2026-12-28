@@ -11,7 +11,7 @@ const words = name.replace(' &', '\u00a0&').split(' ');
   style={`--deep:${p.deep};--mid:${p.mid};--tip:${p.tip};--rim:${p.rim}`}>
   <div class="hold">
     <div class="copy" data-press>
-      <h2 id={`${entry.id}-title`}>{words.map((w) => <><span class="word">{w}</span>{' '}</>)}</h2>
+      <h2 id={`${entry.id}-title`} tabindex="-1">{words.map((w) => <><span class="word">{w}</span>{' '}</>)}</h2>
       <p class="lede">{models.length} models {blurb}</p>
       <ul class:list={['models', { many }]}>
         {models.map((m) => (
@@ -19,11 +19,17 @@ const words = name.replace(' &', '\u00a0&').split(' ');
             <button type="button" data-model={m.id}>
               <i class="dot" data-status={m.status} aria-hidden="true"></i>
               <span>{m.name}</span>
+              {!many && <span class="how">{m.method}</span>}
               <span class="sr">, {m.status.toLowerCase()}</span>
             </button>
           </li>
         ))}
       </ul>
+      <p class="legend" aria-hidden="true">
+        {['In Progress', 'Planned', 'Live'].filter((s) => models.some((m) => m.status === s)).map((s) => (
+          <span><i class="dot" data-status={s}></i>{s}</span>
+        ))}
+      </p>
     </div>
   </div>
 </section>

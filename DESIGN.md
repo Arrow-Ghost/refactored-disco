@@ -45,9 +45,12 @@ Text is always `tip` on `deep` (at least 8:1). Never place text on `mid`.
 - Scroll dollies one continuous camera; between industries it dives to a grazing angle.
 - A white light traces the window's edge as you scroll: top middle, clockwise, and back to top middle at the end.
   It replaces the scrollbar.
+- Back to top clears the page, unwinds the light and replays the opening. The board goes straight to the hero, so the
+  ten industry colours never flash past.
+- The industry menu previews each industry on the board.
 - Interface motion is limited to colour and opacity, 150 to 250ms.
 - `prefers-reduced-motion`: the camera stays still, objects stop turning, scenes settle at once.
 
 ## Imagery and icons
 
-No photos, no icon set, no emoji. The board is the imagery.
+No photos, no emoji. The only icon is one arrow (`src/components/Arrow.astro`). The board is the imagery.

@@ -8,12 +8,14 @@ const root = document.documentElement, body = document.body;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const wide = matchMedia('(min-width: 900px) and (min-aspect-ratio: 1/1)');
 const sections = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
-const library = $('models'), plate = $<HTMLDialogElement>('plate');
+const library = $('models'), plate = $<HTMLDialogElement>('plate'), menu = $<HTMLDialogElement>('menu');
 let board: Board | undefined;
 let tops: number[] = [];
 let scene = -1;
 let open: Model | undefined;
 let opener: HTMLElement | null = null;
+/** A scene held on the board no matter where the page is scrolled: menu previews, and the trip back to the top. */
+let held: number | null = null;
 
 const methodIndex = (m: Method) => data.methods.findIndex((x) => x.name === m);
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -32,11 +34,12 @@ const read = () => {
   const vh = innerHeight, y = scrollY;
   let p = 0;
   for (let i = 1; i < tops.length; i++) p += clamp((y - (tops[i]! - vh)) / vh);
+  if (held !== null) p = held;
   setScene(Math.round(p));
   board?.setProgress(p);
   const lib = library.getBoundingClientRect();
-  body.classList.toggle('in-library', lib.top < 72);
-  return lib.top <= 0 && lib.bottom >= vh;
+  body.classList.toggle('in-library', held === null && lib.top < 72);
+  return held === null && lib.top <= 0 && lib.bottom >= vh;
 };
 /* A light runs round the edge of the window: top middle at the start, clockwise, back to top middle at the end. */
 const edge = $('edge'), sides = [...edge.querySelectorAll('i')], spark = edge.querySelector('b')!;
@@ -69,7 +72,8 @@ const place = () => {
     const seen = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) * (0.05 + o);
     if (seen > most) { most = seen; best = r; }
   }
-  const pick = plate.open ? plate.querySelector('[data-press]')!.getBoundingClientRect() : best;
+  const dialog = menu.open ? menu : plate.open ? plate : null;
+  const pick = dialog ? dialog.querySelector('[data-press]')!.getBoundingClientRect() : held === null ? best : null;
   rects.push(pick && { x: pick.x, y: pick.y, w: pick.width, h: pick.height });
   board?.setRects(rects);
 };
@@ -82,6 +86,9 @@ const show = (m: Model) => {
   $('plate-text').textContent = m.description;
   $('plate-method').textContent = m.method;
   $('plate-status').textContent = m.status;
+  $('plate-dot').dataset.status = m.status;
+  const set = Object.values(data.models).filter((x) => x.slug === m.slug);
+  $('plate-count').textContent = `${set.findIndex((x) => x.id === m.id) + 1} of ${set.length}`;
   $('plate-id').textContent = m.id;
   $('plate-note').textContent = data.methods[methodIndex(m.method)]!.note;
   const link = $<HTMLAnchorElement>('plate-open');
@@ -136,6 +143,51 @@ document.querySelectorAll<HTMLElement>('[data-open]').forEach((a) => a.addEventL
   opener = a; jump(m.slug); show(m);
 }));
 
+/* Industry menu: pointing at a name puts that industry on the board. */
+let covered = false, wait = 0;
+const sync = () => { covered = read(); if (board) document.hidden || covered ? board.stop() : board.start(); };
+const hold = (i: number | null) => { held = i; sync(); };
+document.querySelectorAll<HTMLElement>('[data-menu]').forEach((b) => b.addEventListener('click', () => {
+  opener = b;
+  body.classList.add('browsing');
+  menu.showModal();
+  hold(Math.max(1, scene));
+  menu.querySelector<HTMLElement>(`[data-n="${scene}"]`)?.focus({ focusVisible: false } as FocusOptions);
+}));
+menu.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => {
+  const n = Number(b.dataset.n);
+  // A short pause, so sweeping across the list doesn't set off every colour on the way.
+  const preview = () => { clearTimeout(wait); wait = window.setTimeout(() => { if (menu.open) hold(n); mark(n); }, 110); };
+  b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') preview(); });
+  b.addEventListener('focus', preview);
+  b.addEventListener('click', () => { opener = $(b.dataset.go!).querySelector<HTMLElement>('h2'); jump(b.dataset.go!); menu.close(); });
+});
+const mark = (n: number) => menu.querySelectorAll<HTMLElement>('[data-go]').forEach((x) => x.classList.toggle('on', Number(x.dataset.n) === n));
+$('menu-close').addEventListener('click', () => menu.close());
+menu.addEventListener('close', () => { clearTimeout(wait); body.classList.remove('browsing'); hold(null); opener?.focus({ preventScroll: true }); });
+
+/* Back to top: the page clears, the light unwinds, and the opening plays again. */
+let rushing = false;
+const rush = () => {
+  if (rushing) return;
+  const from = scrollY, land = () => { history.replaceState(null, '', location.pathname + location.search); $('top').focus({ preventScroll: true }); };
+  if (still.matches || from < innerHeight * 0.5) { scrollTo({ top: 0, behavior: still.matches ? 'instant' : 'smooth' }); land(); return; }
+  rushing = true;
+  body.classList.add('rushing');
+  hold(0);
+  board?.replay();
+  const t0 = performance.now(), long = 1300;
+  const fly = (now: number) => {
+    const k = clamp((now - t0) / long), e = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+    scrollTo({ top: from * (1 - e), behavior: 'instant' });
+    if (k < 1) { requestAnimationFrame(fly); return; }
+    rushing = false; body.classList.remove('rushing'); hold(null); land();
+  };
+  requestAnimationFrame(fly);
+};
+document.querySelectorAll<HTMLElement>('[data-top]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); rush(); }));
+new IntersectionObserver(([e]) => body.classList.toggle('at-end', e!.isIntersecting)).observe($('end'));
+
 /* Library filters */
 const form = $<HTMLFormElement>('filters'), rows = [...document.querySelectorAll<HTMLElement>('#rows > li')];
 const filter = () => {
@@ -178,12 +230,10 @@ const boot = async () => {
   const lift = (e: PointerEvent) => { if (e.pointerType !== 'mouse') board!.point(e.clientX, e.clientY, false); };
   addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
   document.documentElement.addEventListener('pointerleave', () => board!.point(innerWidth / 2, innerHeight / 2, false));
-  const power = () => { document.hidden || covered ? board!.stop() : board!.start(); };
-  let covered = false;
-  addEventListener('scroll', () => { const c = read(); if (c !== covered) { covered = c; power(); } }, { passive: true });
-  document.addEventListener('visibilitychange', power);
+  addEventListener('scroll', sync, { passive: true });
+  document.addEventListener('visibilitychange', sync);
   const follow = (now: number) => { place(); trace(now); requestAnimationFrame(follow); };
-  requestAnimationFrame(follow); power();
+  requestAnimationFrame(follow); sync();
   requestAnimationFrame(() => body.classList.add('has-board'));
   if (import.meta.env.DEV) Object.assign(window, { pins: board, place });
 };

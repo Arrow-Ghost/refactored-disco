@@ -189,7 +189,8 @@ void main() {
     vec2 px = (clip.xy / clip.w * 0.5 + 0.5) * uScreen;
     for (int i = 0; i < 2; i++) {
       if (uRect[i].z <= 0.0) continue;
-      pressed = max(pressed, 1.0 - smoothstep(0.0, 84.0, box(px, uRect[i].xy, uRect[i].zw - 24.0) - 24.0));
+      float round = min(60.0, min(uRect[i].z, uRect[i].w));
+      pressed = max(pressed, 1.0 - smoothstep(0.0, 110.0, box(px, uRect[i].xy, uRect[i].zw - round) - round));
     }
   }
   h = mix(h, -0.55 + swell * 0.3, pressed);
