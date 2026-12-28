@@ -12,7 +12,6 @@ const data = {
   scenes: [
     { palette: h, words: 'Agent\niX' },
     ...industries.map((i) => ({ palette: i.data.palette, shape: i.data.shape })),
-    { palette: h, words: 'You' },
   ],
   models: Object.fromEntries(industries.flatMap((i) => i.data.models.map((m) => [m.id, { ...m, slug: i.id, industry: i.data.name }]))),
   methods: METHODS.map((name) => ({ name, note: METHOD_NOTES[name] })),
@@ -50,21 +49,6 @@ const vars = `--deep:${h.deep};--mid:${h.mid};--tip:${h.tip};--rim:${h.rim}`;
     {industries.map((entry, n) => <Industry entry={entry} scene={n + 1} />)}
 
     <Library industries={industries} />
-
-    <section class="world finale" id="you" data-scene={industries.length + 1} style={vars} aria-labelledby="you-title">
-      <div class="hold">
-        <div class="copy" data-press>
-          <h2 id="you-title">Put your face in the pins</h2>
-          <p class="lede">Turn on your camera and the board takes its shape from the picture. Bright areas rise and dark areas sink. The video stays in this tab: it is never uploaded or saved.</p>
-          <p><button class="button" type="button" id="camera" aria-pressed="false">Turn on camera</button></p>
-          <p class="note" id="camera-note" role="status"></p>
-        </div>
-      </div>
-      <footer>
-        <a href="#top">Back to top</a>
-        <a href="#models">All models</a>
-      </footer>
-    </section>
   </main>
 
   <dialog class="plate" id="plate" aria-labelledby="plate-name">

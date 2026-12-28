@@ -44,13 +44,13 @@ void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
 export const simFrag = /* glsl */ `
 precision highp float;
 ${pinPosition}
-uniform sampler2D tPrev, tHeight, tText, tVideo;
+uniform sampler2D tPrev, tHeight, tText;
 uniform vec2 uBoard, uPointer, uWaveAt;
-uniform vec3 uObject, uVideoFit;
+uniform vec3 uObject;
 uniform vec4 uRect[2];
 uniform mat4 uViewProj;
 uniform vec2 uScreen;
-uniform float uTime, uDt, uPress, uText, uVideo, uMethodAmt, uWave, uWaveAmp, uCalm;
+uniform float uTime, uDt, uPress, uText, uMethodAmt, uWave, uWaveAmp, uCalm;
 uniform int uMethod;
 
 float box(vec2 p, vec2 c, vec2 b) { vec2 d = abs(p - c) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
@@ -173,16 +173,6 @@ void main() {
     vec3 m = method(q, h);
     h = mix(h, max(h * m.z, m.x * uObject.z), uMethodAmt);
     accent = m.y * uMethodAmt;
-  }
-  if (uVideo > 0.001) {
-    vec2 vv = (p - uObject.xy) / uVideoFit.xy + 0.5;
-    vec2 mv = vec2(1.0 - vv.x, vv.y);
-    vec2 e = vec2(0.006, 0.008);
-    vec3 c = texture2D(tVideo, mv).rgb * 2.0 + texture2D(tVideo, mv + e).rgb + texture2D(tVideo, mv - e).rgb
-           + texture2D(tVideo, mv + vec2(e.x, -e.y)).rgb + texture2D(tVideo, mv + vec2(-e.x, e.y)).rgb;
-    float l = dot(c / 6.0, vec3(0.3, 0.59, 0.11));
-    vec2 edge = smoothstep(vec2(0.0), vec2(0.07), vv) * smoothstep(vec2(0.0), vec2(0.07), 1.0 - vv);
-    h = mix(h, smoothstep(0.08, 0.9, l) * 3.0 * edge.x * edge.y, uVideo);
   }
 
   h += swell + (rnd - 0.5) * 0.045;

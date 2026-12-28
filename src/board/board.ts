@@ -30,7 +30,6 @@ const POSES: Pose[] = [
   { yaw: 0.24, pitch: 0.2, far: 1 },
   { yaw: -0.26, pitch: 0.26, far: 0.98 },
   { yaw: 0.22, pitch: 0.3, far: 1 },
-  { yaw: 0, pitch: 0.2, far: 1 },
 ];
 
 export class Board {
@@ -70,8 +69,6 @@ export class Board {
   private seen = 0;
   private ratio: number;
   private budget: number;
-  private video?: HTMLVideoElement;
-  private videoTex?: THREE.VideoTexture;
   private ray = new THREE.Raycaster();
   private plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.8);
 
@@ -89,11 +86,11 @@ export class Board {
       vertexShader: screenVert, fragmentShader: simFrag, depthTest: false, depthWrite: false,
       uniforms: {
         uGrid: grid, uPitch: pitch, uWaveAt: waveAt,
-        tPrev: { value: null }, tHeight: { value: null }, tText: { value: this.text }, tVideo: { value: null },
+        tPrev: { value: null }, tHeight: { value: null }, tText: { value: this.text },
         uBoard: { value: new THREE.Vector2() }, uPointer: { value: this.at }, uObject: { value: this.anchor },
-        uVideoFit: { value: new THREE.Vector3(1, 1, 0) }, uRect: { value: [v4(), v4()] }, uViewProj: { value: new THREE.Matrix4() },
+        uRect: { value: [v4(), v4()] }, uViewProj: { value: new THREE.Matrix4() },
         uScreen: { value: new THREE.Vector2() }, uTime: { value: 0 }, uDt: { value: 0 }, uPress: { value: 0 }, uText: { value: 0 },
-        uVideo: { value: 0 }, uMethodAmt: { value: 0 }, uMethod: { value: 0 }, uWave: { value: 999 }, uWaveAmp: { value: 0 },
+        uMethodAmt: { value: 0 }, uMethod: { value: 0 }, uWave: { value: 999 }, uWaveAmp: { value: 0 },
         uCalm: { value: opts.still ? 0 : 1 },
       },
     });
@@ -153,8 +150,6 @@ export class Board {
     this.hiddenCam.position.z = 30;
     this.hiddenCam.updateProjectionMatrix();
     for (const r of this.reliefs.values()) this.place(r);
-    const vh = tall ? size * 1.15 : H * 0.82;
-    u.uVideoFit!.value.set((vh * 4) / 3 > W * 0.95 ? W * 0.95 : (vh * 4) / 3, (vh * 4) / 3 > W * 0.95 ? (W * 0.95 * 3) / 4 : vh, 0);
     this.drawWords();
   }
 
@@ -274,15 +269,6 @@ export class Board {
     Object.assign(this.pointer, { px: x, py: y, on: on ? 1 : 0, nx: (x / innerWidth) * 2 - 1, ny: 1 - (y / this.sim.uniforms.uScreen!.value.y) * 2 });
   }
 
-  setVideo(v?: HTMLVideoElement) {
-    this.video = v;
-    if (v) {
-      this.videoTex?.dispose();
-      this.videoTex = new THREE.VideoTexture(v);
-      this.sim.uniforms.tVideo!.value = this.videoTex;
-    }
-  }
-
   start() { if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
   stop() { cancelAnimationFrame(this.raf); this.raf = 0; }
 
@@ -332,9 +318,7 @@ export class Board {
     g.setRenderTarget(this.height); g.setClearColor(new THREE.Color(0, 0, 0), 1); g.clear();
     if (s.shape) g.render(this.hidden, this.hiddenCam);
 
-    const live = !!this.video && this.video.readyState >= 2;
-    u.uVideo!.value = lerp(u.uVideo!.value, live ? 1 : 0, 1 - Math.exp(-dt * 3));
-    u.uText!.value = s.words ? rise * (1 - u.uVideo!.value) : 0;
+    u.uText!.value = s.words ? rise : 0;
     u.uMethodAmt!.value = lerp(u.uMethodAmt!.value, this.methodOn && s.shape ? 1 : 0, 1 - Math.exp(-dt * 5));
     u.uTime!.value = this.time;
     u.uPress!.value = q.press;

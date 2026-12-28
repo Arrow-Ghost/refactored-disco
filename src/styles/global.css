@@ -50,7 +50,7 @@ h2 { font-size: var(--title); }
 .bar { position: fixed; z-index: 3; inset: 0 0 auto; height: var(--bar); padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
 .bar > * { pointer-events: auto; }
 .mark { font: 800 34px/1 var(--display); text-decoration: none; padding: 8px 0; }
-.in-library .bar { --tip: #5a0c0a; --deep: #ffe2d2; --rim: #b3261a; color: var(--tip); }
+.in-library .bar { --tip: #5a0c0a; --deep: #ffe2d2; --rim: #b3261a; color: var(--tip); background: var(--deep); }
 .in-library .bar .button { visibility: hidden; }
 
 /* The rail is a small set of pins: each one is as tall as the number of models it holds. */
@@ -120,11 +120,8 @@ h1 { font-size: clamp(42px, min(4.6vw, 9svh), 80px); line-height: 0.9; }
 .rows .status { display: flex; align-items: center; gap: 8px; }
 .none { padding: 40px 0; }
 
-.finale { min-height: 150svh; }
-.finale .hold { padding-bottom: 120px; }
-.finale .lede { max-width: 42ch; }
-.finale footer { position: absolute; left: var(--gutter); bottom: 28px; display: flex; gap: 28px; }
-.finale footer a { min-height: 44px; display: flex; align-items: center; text-underline-offset: 4px; }
+.library footer { margin-top: 48px; }
+.library footer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-underline-offset: 4px; }
 
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
   :root { --title: clamp(56px, 15.5vw, 128px); --bar: 64px; }
@@ -150,8 +147,6 @@ h1 { font-size: clamp(42px, min(4.6vw, 9svh), 80px); line-height: 0.9; }
   .rows .in { display: none; }
   .rows .status { grid-row: 1; grid-column: 2; }
   .rows .how { grid-column: 1 / -1; }
-  .finale .hold { padding-bottom: 160px; min-height: 130svh; }
-  .finale footer { bottom: 88px; }
 }
 /* Short laptop windows and tablets on their side */
 @media (min-width: 900px) and (max-height: 760px) and (min-aspect-ratio: 1/1) {

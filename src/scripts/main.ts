@@ -42,7 +42,7 @@ const read = () => {
   setScene(Math.round(p));
   board?.setProgress(p);
   const lib = library.getBoundingClientRect();
-  body.classList.toggle('in-library', lib.top < vh * 0.85 && lib.bottom > vh * 0.35);
+  body.classList.toggle('in-library', lib.top < 72);
   return lib.top <= 0 && lib.bottom >= vh;
 };
 const place = () => {
@@ -149,31 +149,6 @@ const filter = () => {
 form.addEventListener('input', filter);
 form.addEventListener('reset', () => setTimeout(filter));
 form.addEventListener('submit', (e) => e.preventDefault());
-
-/* Camera */
-const cam = $<HTMLButtonElement>('camera'), note = $('camera-note');
-let stream: MediaStream | undefined;
-const stopCamera = () => {
-  stream?.getTracks().forEach((t) => t.stop()); stream = undefined;
-  board?.setVideo(); cam.textContent = 'Turn on camera'; cam.setAttribute('aria-pressed', 'false');
-};
-cam.addEventListener('click', async () => {
-  if (stream) { stopCamera(); note.textContent = ''; return; }
-  if (!board || !navigator.mediaDevices?.getUserMedia) { note.textContent = 'This browser can’t show the camera on the board. Try a recent version of Chrome, Edge, Firefox or Safari.'; return; }
-  note.textContent = 'Waiting for permission to use the camera.';
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 } }, audio: false });
-    const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, srcObject: stream });
-    await v.play();
-    board.setVideo(v);
-    cam.textContent = 'Turn off camera'; cam.setAttribute('aria-pressed', 'true');
-    note.textContent = 'Move closer to a lamp or window for a clearer shape.';
-  } catch (e) {
-    stopCamera();
-    note.textContent = (e as Error).name === 'NotAllowedError' ? 'The camera is blocked. Allow it in your browser’s site settings, then try again.' : 'No camera was found. Connect one, then try again.';
-  }
-});
-new IntersectionObserver(([e]) => { if (!e!.isIntersecting && stream) stopCamera(); }).observe($('you'));
 
 /* Board */
 measure(); read(); place();

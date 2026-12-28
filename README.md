@@ -47,7 +47,7 @@ To add an industry, copy one of the files, set `order`, `palette` and `shape`. N
 | `src/board/shapes.ts`  | The ten objects, built from code. No model files to download.                     |
 | `src/board/shaders.ts` | Height pass, one spring per pin, shadows, pin material, one pattern per AI method |
 | `src/board/board.ts`   | Camera, layout, pointer, transitions, quality scaling                            |
-| `src/scripts/main.ts`  | Scroll, model details, filters, camera                                           |
+| `src/scripts/main.ts`  | Scroll, model details, filters                                                      |
 | `DESIGN.md`            | Colour, type and motion rules                                                    |
 
 The board picks its pin count for the device and lowers it if frames run slow. It stops drawing when it is off screen.
