@@ -7,7 +7,6 @@ import { HERO_PALETTE as h, METHODS, METHOD_NOTES } from '../lib/catalogue';
 
 const industries = (await getCollection('industries')).sort((a, b) => a.data.order - b.data.order);
 const total = industries.reduce((n, i) => n + i.data.models.length, 0);
-const most = Math.max(...industries.map((i) => i.data.models.length));
 const data = {
   scenes: [
     { palette: h, words: 'Agent\niX' },
@@ -28,15 +27,7 @@ const vars = `--deep:${h.deep};--mid:${h.mid};--tip:${h.tip};--rim:${h.rim}`;
     <a class="button small" href="#models">All models</a>
   </header>
 
-  <nav class="rail" aria-label="Industries">
-    <p id="rail-label" aria-hidden="true"></p>
-    <ol>
-      {industries.map((i, n) => (
-        <li><a href={`#${i.id}`} data-rail={n + 1} data-label={`${i.data.name}, ${i.data.models.length} models`}
-          style={`--n:${(i.data.models.length / most).toFixed(3)}`}><span class="sr">{i.data.name}</span></a></li>
-      ))}
-    </ol>
-  </nav>
+  <div class="edge" id="edge" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div>
 
   <main>
     <section class="hero" id="top" data-scene="0" style={vars}>

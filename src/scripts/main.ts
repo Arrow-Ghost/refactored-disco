@@ -27,13 +27,6 @@ const setScene = (i: number) => {
   const p = data.scenes[i]!.palette;
   for (const k of ['deep', 'mid', 'tip', 'rim'] as const) root.style.setProperty(`--${k}`, p[k]);
   document.querySelector('meta[name=theme-color]')!.setAttribute('content', p.deep);
-  document.querySelectorAll<HTMLElement>('[data-rail]').forEach((a) => {
-    if (Number(a.dataset.rail) === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-  });
-  railLabel();
-};
-const railLabel = (el?: HTMLElement | null) => {
-  $('rail-label').textContent = (el ?? document.querySelector<HTMLElement>('[data-rail][aria-current]'))?.dataset.label ?? 'Jump to an industry';
 };
 const read = () => {
   const vh = innerHeight, y = scrollY;
@@ -44,6 +37,23 @@ const read = () => {
   const lib = library.getBoundingClientRect();
   body.classList.toggle('in-library', lib.top < 72);
   return lib.top <= 0 && lib.bottom >= vh;
+};
+/* A light runs round the edge of the window: top middle at the start, clockwise, back to top middle at the end. */
+const edge = $('edge'), sides = [...edge.querySelectorAll('i')], spark = edge.querySelector('b')!;
+let run = 0, then = 0;
+const trace = (now = 0) => {
+  const pace = 1 - Math.exp(-Math.min(200, now - then) / 95);
+  then = now;
+  const w = edge.clientWidth, h = edge.clientHeight, end = Math.max(1, root.scrollHeight - innerHeight), to = clamp(scrollY / end);
+  run = still.matches || Math.abs(to - run) < 0.0002 ? to : run + (to - run) * pace;
+  let left = run * 2 * (w + h), x = w / 2, y = 0;
+  [w / 2, h, w, h, w / 2].forEach((len, i) => {
+    const part = Math.min(len, Math.max(0, left)), across = i % 2 === 0;
+    sides[i]!.style.transform = across ? `scaleX(${part / len})` : `scaleY(${part / len})`;
+    if (part > 0) { if (i === 0) x = w / 2 + part; if (i === 1) { x = w; y = part; } if (i === 2) { x = w - part; y = h; } if (i === 3) { x = 0; y = h - part; } if (i === 4) { x = part; y = 0; } }
+    left -= len;
+  });
+  spark.style.transform = `translate(${x}px, ${y}px)`;
 };
 const place = () => {
   const vh = innerHeight, rects: (PressRect | null)[] = [];
@@ -126,12 +136,6 @@ document.querySelectorAll<HTMLElement>('[data-open]').forEach((a) => a.addEventL
   opener = a; jump(m.slug); show(m);
 }));
 
-/* Rail */
-document.querySelectorAll<HTMLElement>('[data-rail]').forEach((a) => {
-  a.addEventListener('pointerenter', () => railLabel(a)); a.addEventListener('pointerleave', () => railLabel());
-  a.addEventListener('focus', () => railLabel(a)); a.addEventListener('blur', () => railLabel());
-});
-
 /* Library filters */
 const form = $<HTMLFormElement>('filters'), rows = [...document.querySelectorAll<HTMLElement>('#rows > li')];
 const filter = () => {
@@ -151,7 +155,7 @@ form.addEventListener('reset', () => setTimeout(filter));
 form.addEventListener('submit', (e) => e.preventDefault());
 
 /* Board */
-measure(); read(); place();
+measure(); read(); place(); trace();
 const boot = async () => {
   try {
     const { Board } = await import('../board/board');
@@ -174,16 +178,22 @@ const boot = async () => {
   const lift = (e: PointerEvent) => { if (e.pointerType !== 'mouse') board!.point(e.clientX, e.clientY, false); };
   addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
   document.documentElement.addEventListener('pointerleave', () => board!.point(innerWidth / 2, innerHeight / 2, false));
-  const run = () => { document.hidden || covered ? board!.stop() : board!.start(); };
+  const power = () => { document.hidden || covered ? board!.stop() : board!.start(); };
   let covered = false;
-  addEventListener('scroll', () => { const c = read(); if (c !== covered) { covered = c; run(); } }, { passive: true });
-  document.addEventListener('visibilitychange', run);
-  const follow = () => { place(); requestAnimationFrame(follow); };
-  follow(); run();
+  addEventListener('scroll', () => { const c = read(); if (c !== covered) { covered = c; power(); } }, { passive: true });
+  document.addEventListener('visibilitychange', power);
+  const follow = (now: number) => { place(); trace(now); requestAnimationFrame(follow); };
+  requestAnimationFrame(follow); power();
   requestAnimationFrame(() => body.classList.add('has-board'));
   if (import.meta.env.DEV) Object.assign(window, { pins: board, place });
 };
-addEventListener('scroll', () => { if (!board) { read(); place(); } }, { passive: true });
+addEventListener('scroll', () => { if (!board) { read(); place(); run = clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight)); trace(); } }, { passive: true });
 new ResizeObserver(measure).observe(body);
 const hash = decodeURIComponent(location.hash.slice(1)), linked = data.models[hash];
-boot().then(() => { if (linked) { jump(linked.slug); show(linked); } });
+if (linked) history.scrollRestoration = 'manual';
+boot().then(async () => {
+  if (!linked) return;
+  // Wait for the browser's own scrolling to finish, or it can undo the jump.
+  if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
+  requestAnimationFrame(() => { jump(linked.slug); show(linked); });
+});

@@ -43,6 +43,8 @@ Text is always `tip` on `deep` (at least 8:1). Never place text on `mid`.
 
 - Pins are springs. Everything on the board moves through them, nothing cuts.
 - Scroll dollies one continuous camera; between industries it dives to a grazing angle.
+- A white light traces the window's edge as you scroll: top middle, clockwise, and back to top middle at the end.
+  It replaces the scrollbar.
 - Interface motion is limited to colour and opacity, 150 to 250ms.
 - `prefers-reduced-motion`: the camera stays still, objects stop turning, scenes settle at once.
 
