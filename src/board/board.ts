@@ -108,7 +108,7 @@ export class Board {
       uniforms: {
         uGrid: grid, uPitch: pitch, uWaveAt: waveAt, tState: { value: null }, tLight: { value: null }, uWaveMix: { value: 999 },
         uA: { value: colours(first) }, uB: { value: colours(first) },
-        uSunDir: { value: new THREE.Vector3() }, uRimDir: { value: new THREE.Vector3() }, uFocus: { value: new THREE.Vector3() },
+        uSunDir: { value: new THREE.Vector3() }, uRimDir: { value: new THREE.Vector3() }, uFocus: { value: new THREE.Vector3() }, uWindow: { value: new THREE.Vector3(0, 0, 1) },
         uFog: { value: new THREE.Vector2(1, 2) },
       },
     });
@@ -168,20 +168,19 @@ export class Board {
     this.sim.uniforms.uGrid!.value.set(cols, rows);
 
     // One pin: an open tube with a domed cap. z is measured from the tip, in pin widths.
-    const sides = 7, pos: number[] = [], nor: number[] = [], top: number[] = [], idx: number[] = [];
-    const rings: [number, number, number, number][] = [[1, 0, 0, 0], [1, -0.3, 0, 1], [0.72, -0.07, 0.75, 1]];
+    const sides = 6, pos: number[] = [], nor: number[] = [], top: number[] = [], idx: number[] = [];
+    // Tilted normals at the rim make the flat cap shade like a dome, which keeps each pin to 18 triangles.
+    const rings: [number, number, number, number][] = [[1, 0, 0, 0], [1, -0.26, 0.5, 1]];
     for (const [r, z, up, t] of rings)
       for (let i = 0; i < sides; i++) {
         const x = Math.cos((i / sides) * TAU), y = Math.sin((i / sides) * TAU), k = Math.hypot(1, up);
         pos.push(x * r, y * r, z); nor.push(x / k, y / k, up / k); top.push(t);
       }
     pos.push(0, 0, 0); nor.push(0, 0, 1); top.push(1);
-    for (let ring = 0; ring < 2; ring++)
-      for (let i = 0; i < sides; i++) {
-        const a = ring * sides + i, b = ring * sides + ((i + 1) % sides);
-        idx.push(a, b, b + sides, a, b + sides, a + sides);
-      }
-    for (let i = 0; i < sides; i++) idx.push(2 * sides + i, 2 * sides + ((i + 1) % sides), 3 * sides);
+    for (let i = 0; i < sides; i++) {
+      const a = i, b = (i + 1) % sides;
+      idx.push(a, b, b + sides, a, b + sides, a + sides, sides + a, sides + b, 2 * sides);
+    }
     const g = new THREE.InstancedBufferGeometry();
     g.setIndex(idx);
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -387,9 +386,30 @@ export class Board {
     this.skin.uniforms.uFog!.value.set(far * lerp(1.1, 0.62, Math.max(dive, open)), far * lerp(1.45, 1.12, Math.max(dive, open)));
   }
 
+  /** Only draw the block of pins the camera can see. */
+  private cull() {
+    const s = this.sim.uniforms, grid = s.uGrid!.value as THREE.Vector2, b = s.uBoard!.value as THREE.Vector2;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const o = this.camera.position, d = new THREE.Vector3();
+    for (const [cx, cy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      d.set(cx, cy, 0.5).unproject(this.camera).sub(o);
+      for (const z of [-1.2, 5]) {
+        // Rays that miss the board run off toward the horizon: follow them to its edge.
+        const k = d.z < -1e-3 && o.z > z ? (z - o.z) / d.z : 1e4;
+        const x = o.x + d.x * k, y = o.y + d.y * k;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+    }
+    const cell = (v: number, size: number, n: number, pad: number) => Math.round(clamp(Math.floor(((v / size) + 0.5) * n) + pad, 0, n));
+    const c0 = cell(x0, b.x, grid.x, -3), c1 = cell(x1, b.x, grid.x, 4), r0 = cell(y0, b.y, grid.y, -3), r1 = cell(y1, b.y, grid.y, 4);
+    this.skin.uniforms.uWindow!.value.set(c0, r0, Math.max(1, c1 - c0));
+    (this.pins!.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.max(1, (c1 - c0) * (r1 - r0));
+  }
+
   draw() {
     const g = this.gl, s = this.scenes[this.current];
     if (!s) return;
+    this.cull();
     g.setRenderTarget(null);
     g.setClearColor(new THREE.Color(s.palette.deep), 1);
     g.clear();

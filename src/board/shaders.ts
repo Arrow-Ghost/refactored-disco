@@ -245,6 +245,7 @@ precision highp float;
 ${pinPosition}
 uniform sampler2D tState, tLight;
 uniform vec2 uWaveAt;
+uniform vec3 uWindow;
 uniform float uWaveMix;
 attribute float aTop;
 varying vec3 vWorld, vNormal2;
@@ -253,7 +254,7 @@ varying vec3 vLight;
 varying float vMix, vRnd;
 void main() {
   float id = float(gl_InstanceID);
-  vec2 cell = vec2(mod(id, uGrid.x), floor(id / uGrid.x));
+  vec2 cell = uWindow.xy + vec2(mod(id, uWindow.z), floor(id / uWindow.z));
   vec2 uv = (cell + 0.5) / uGrid;
   vState = texture2D(tState, uv);
   vLight = texture2D(tLight, uv).rgb;
