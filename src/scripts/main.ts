@@ -151,8 +151,9 @@ document.querySelectorAll<HTMLElement>('[data-menu]').forEach((b) => b.addEventL
   opener = b;
   body.classList.add('browsing');
   menu.showModal();
-  hold(Math.max(1, scene));
-  menu.querySelector<HTMLElement>(`[data-n="${scene}"]`)?.focus({ focusVisible: false } as FocusOptions);
+  const now = Math.max(1, scene);
+  hold(now); mark(now);
+  menu.querySelector<HTMLElement>(`[data-n="${now}"]`)?.focus({ focusVisible: false } as FocusOptions);
 }));
 menu.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => {
   const n = Number(b.dataset.n);
