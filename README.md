@@ -1,5 +1,7 @@
 # refactored-disco
 
+Live at [agentix-models.vercel.app](https://agentix-models.vercel.app).
+
 The AgentiX website: 60 AI models in 10 industries, shown on a live 3D pin-art board.
 
 Tens of thousands of metal pins fill the screen. A hidden 3D scene pushes through them from behind, so each industry
